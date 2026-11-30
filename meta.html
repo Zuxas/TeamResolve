@@ -200,6 +200,12 @@
             const events = data.total_events;
             const dateMax = data.event_range.max || '';
             gen.textContent = `Last ${data.window_days || 30}-day snapshot · ${total.toLocaleString()} decklists · ${events} events · through ${dateMax} · Source: MTG Meta Analyzer`;
+            if (data.note) {
+                const note = document.createElement('div');
+                note.className = 'meta-generated';
+                note.textContent = data.note;
+                gen.after(note);
+            }
 
             const maxShare = data.archetypes[0]?.share || 1;
             tbody.innerHTML = data.archetypes.map(a => {
@@ -221,7 +227,7 @@
         })
         .catch(() => {
             document.getElementById('meta-tbody').innerHTML =
-                '<tr><td colspan="5" class="meta-loading">Data unavailable — run generate_site_data.py</td></tr>';
+                '<tr><td colspan="5" class="meta-loading">The meta table could not be loaded. Please try again later.</td></tr>';
         });
 
     function playbookFile(name) {
@@ -240,6 +246,7 @@
             'Golgari Yawgmoth':  'archive/2026/modern/yawgmoth-playbook.html',
             'Grixis Reanimator': 'archive/2026/modern/glockulous-playbook.html',
             'UW Control':        'archive/2026/modern/uw-control-playbook.html',
+            'Azorius Control':   'archive/2026/modern/uw-control-playbook.html',
         };
         return map[name] || '#';
     }
