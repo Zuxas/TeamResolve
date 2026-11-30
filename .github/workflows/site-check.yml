@@ -1,0 +1,24 @@
+name: Site check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Local links point at files that exist
+        run: python tools/check_links.py
+      - name: sitemap.xml is up to date
+        run: python tools/build_sitemap.py --check
+      - name: Every public page has description, Open Graph and canonical tags
+        run: python tools/add_head_tags.py --check
