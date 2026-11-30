@@ -77,3 +77,7 @@ data/*
 TODO.md
 _audit.py
 Boros Energy – Sideboard Guide – Decktionary.html
+
+# Site tools that the name patterns above would hide
+!tools/check_links.py
+!tools/add_head_tags.py
