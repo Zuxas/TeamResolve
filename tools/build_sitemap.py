@@ -3,8 +3,10 @@
     python tools/build_sitemap.py          (rewrite sitemap.xml)
     python tools/build_sitemap.py --check  (exit 1 if sitemap.xml is out of date)
 
-Listed: root pages, journey/, and the playbooks under modern/, pioneer/ and
-standard/. Not listed: archive/, the 404 page, the playbook template, font demos.
+Listed: root pages, journey/, and every playbook (the 2026 lists live under
+archive/2026/). Not listed: redirect stubs (a page whose only job is a meta
+refresh to the page that is listed), the 404 page, the playbook template,
+font demos.
 """
 import sys
 from pathlib import Path
@@ -12,14 +14,16 @@ from xml.sax.saxutils import escape
 
 SITE = "https://zuxas.github.io/TeamResolve/"
 ROOT = Path(__file__).resolve().parent.parent
-FOLDERS = ("journey", "modern", "pioneer", "standard")
+FOLDERS = ("journey", "modern", "pioneer", "standard", "archive")
 SKIP = {"404.html", "playbook-template.html"}
 
 
 def pages():
     found = [p for p in ROOT.glob("*.html") if p.name not in SKIP]
     for folder in FOLDERS:
-        found += (ROOT / folder).glob("*.html")
+        found += (ROOT / folder).rglob("*.html")
+    found = [p for p in found
+             if 'http-equiv="refresh"' not in p.read_text(encoding="utf-8", errors="replace")[:2000]]
     rel = sorted(p.relative_to(ROOT).as_posix() for p in found)
     # index.html is served at the folder URL
     return ["" if r == "index.html" else r[:-len("index.html")] if r.endswith("/index.html") else r
