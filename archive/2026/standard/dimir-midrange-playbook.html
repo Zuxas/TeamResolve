@@ -127,11 +127,6 @@
   @media (max-width:768px) { .header-inner,nav,.page,footer { padding-left:24px; padding-right:24px; } .header-right { display:none; } .decklist,.role-grid,.engine-body,.tuning-grid,.print-grid { grid-template-columns:1fr; } nav { padding:0 24px; } }
   @media print { nav,.print-btn,footer { display:none; } .section { display:block !important; } }
 
-  /* ── CARD IMAGE TOOLTIP ─────────────────────────────────── */
-  .card-tip{position:fixed;z-index:9999;pointer-events:none;width:220px;border-radius:8px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.6);opacity:0;transition:opacity 0.15s ease;background:#1a1a2e;}
-  .card-tip.visible{opacity:1;}
-  .card-tip img{width:220px;height:auto;display:block;}
-  .card-tip-loading{width:220px;height:308px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:12px;font-family:monospace;background:#1e293b;}
   span.c{cursor:help;border-bottom:1px dashed var(--accent);}
   span.c:hover{border-bottom-style:solid;}
 
@@ -1861,34 +1856,6 @@ function toggle(id) {
   el.classList.toggle('open');
 }
 function showFormat(f) {}
-</script>
-<script>
-(function(){
-  const TIP=document.createElement('div');TIP.className='card-tip';
-  TIP.innerHTML='<div class="card-tip-loading">loading...</div>';
-  document.body.appendChild(TIP);
-  const CACHE={};let hideTimer=null;
-  function pos(e){const PAD=24,W=220,H=310;let x=e.clientX+PAD,y=e.clientY-H/2;
-    if(x+W>window.innerWidth)x=e.clientX-W-PAD;if(y<8)y=8;
-    if(y+H>window.innerHeight)y=window.innerHeight-H-8;
-    TIP.style.left=x+'px';TIP.style.top=y+'px';}
-  async function show(name,e){
-    clearTimeout(hideTimer);TIP.innerHTML='<div class="card-tip-loading">loading...</div>';
-    TIP.classList.add('visible');pos(e);
-    if(CACHE[name]){TIP.innerHTML=`<img src="${CACHE[name]}" alt="${name}">`;return;}
-    try{const r=await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(name)}`);
-      if(!r.ok){TIP.classList.remove('visible');return;}
-      const d=await r.json();
-      const img=d.image_uris?.normal||d.card_faces?.[0]?.image_uris?.normal;
-      if(!img){TIP.classList.remove('visible');return;}
-      CACHE[name]=img;TIP.innerHTML=`<img src="${img}" alt="${name}">`;}
-    catch(err){TIP.classList.remove('visible');}
-  }
-  function hide(){hideTimer=setTimeout(()=>TIP.classList.remove('visible'),80);}
-  document.addEventListener('mouseover',e=>{const el=e.target.closest('span.c');if(!el)return;show(el.textContent.trim(),e);});
-  document.addEventListener('mousemove',e=>{if(TIP.classList.contains('visible'))pos(e);});
-  document.addEventListener('mouseout',e=>{if(e.target.closest('span.c'))hide();});
-})();
 </script>
 <script src="../../../card-tooltips.js"></script>
 </body>
