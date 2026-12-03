@@ -1,6 +1,6 @@
-import re
+import os, re
 
-src = r'E:\vscode ai project\My-Website\uw-control-playbook.html'
+src = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'uw-control-playbook.html')
 with open(src, encoding='utf-8') as f:
     c = f.read()
 

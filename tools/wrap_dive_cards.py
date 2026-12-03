@@ -1,6 +1,6 @@
 import re, os
 
-base = r'E:\vscode ai project\My-Website'
+base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the site root
 
 # New cards appearing in the 4 new dive sets that need wrapping
 NEW_CARDS = [
