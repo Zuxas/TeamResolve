@@ -49,7 +49,7 @@ body {
     font-size: 1rem;
     line-height: 1.6;
     background-color: var(--bg);
-    background-image: url('images/main-background.png');
+    background-image: url('images/main-background.webp');
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center calc(var(--nav-h));
