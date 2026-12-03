@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /graphify-out/
+Disallow: /fonts/
+
+Sitemap: https://zuxas.github.io/TeamResolve/sitemap.xml
