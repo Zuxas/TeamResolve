@@ -200,6 +200,16 @@
             const events = data.total_events;
             const dateMax = data.event_range.max || '';
             gen.textContent = `Last ${data.window_days || 30}-day snapshot · ${total.toLocaleString()} decklists · ${events} events · through ${dateMax} · Source: MTG Meta Analyzer`;
+            // The table says "last 30 days"; say so plainly when the export is old.
+            const ageDays = Math.floor((Date.now() - new Date(dateMax + 'T00:00:00Z')) / 86400000);
+            if (dateMax && ageDays > 14) {
+                const stale = document.createElement('div');
+                stale.className = 'meta-generated';
+                stale.id = 'meta-stale';
+                stale.style.fontWeight = '700';
+                stale.textContent = `Heads up: the newest event in this table is ${ageDays} days old. The metagame may have moved since.`;
+                gen.after(stale);
+            }
             if (data.note) {
                 const note = document.createElement('div');
                 note.className = 'meta-generated';
