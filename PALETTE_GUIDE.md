@@ -278,3 +278,10 @@ TRON         → Row 90  | Sustainable Energy     | #059669  | #ECFDF5  | Power 
 # PRECISION/TEMPO     → Row 60 Dental Practice      | #0EA5E9 | #F0F9FF  | Crisp blue (tempo, Merfolk, Spirits, Blink)
 # ELECTRIC/IZZET      → Row  9 Educational App      | #EA580C | #EEF2FF  | Indigo+orange spark (Izzet, Prowess, cantrips)
 
+
+# TEXT CONTRAST (WCAG AA, 4.5:1) -- issue #19
+# Small labels, stat captions and footers must reach 4.5:1 against their background.
+#   On a dark --primary:  cream rgba(242,237,230,A) with A >= 0.55 (0.5 is enough on the
+#                         darkest primaries; when unsure use 0.6). Never 0.3-0.45.
+#   On paper #f2ede6:     use --mid #5a5248 (6.6:1). Never ink at 0.4 opacity (2.6:1).
+# Check a new palette: blend the text colour over the background, then compute the ratio.

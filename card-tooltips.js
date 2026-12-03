@@ -47,7 +47,7 @@
       font-family: 'DM Mono', monospace;
       font-size: 10px;
       letter-spacing: 0.1em;
-      color: rgba(242,237,230,0.4);
+      color: rgba(242,237,230,0.55);
       text-transform: uppercase;
     `;
     spinner.textContent = 'Loading...';
