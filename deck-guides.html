@@ -606,6 +606,15 @@ function showFormat(id, btn) {
   document.getElementById('format-' + id).classList.add('active');
   if (btn) btn.classList.add('active');
 }
+// deck-guides.html#standard opens the Standard tab (playbooks link back this way)
+function openFormatFromHash() {
+  var id = location.hash.slice(1);
+  if (!/^[a-z]+$/.test(id)) return;
+  var tab = document.querySelector('.format-tab[onclick*="\'' + id + '\'"]');
+  if (tab && document.getElementById('format-' + id)) showFormat(id, tab);
+}
+openFormatFromHash();
+window.addEventListener('hashchange', openFormatFromHash);
 function filterCards(inputEl, gridId) {
   const term = inputEl.value.toLowerCase();
   document.querySelectorAll('#' + gridId + ' .deck-card').forEach(card => {
