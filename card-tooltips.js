@@ -131,9 +131,22 @@
     const cardName = el.dataset.card || el.textContent.trim();
     let mouseX = 0, mouseY = 0;
 
-    el.addEventListener('mouseenter', async (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
+    // Keyboard: a card name can be tabbed to, and shows its card on focus.
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    el.addEventListener('focus', () => {
+      const r = el.getBoundingClientRect();
+      open(r.right, r.bottom);
+    });
+    el.addEventListener('blur', () => {
+      currentRequest = null;
+      hideTooltip();
+    });
+
+    el.addEventListener('mouseenter', (e) => open(e.clientX, e.clientY));
+
+    async function open(x, y) {
+      mouseX = x;
+      mouseY = y;
 
       const spinner = document.getElementById('scry-tooltip-spinner');
       const img = document.getElementById('scry-tooltip-img');
@@ -166,7 +179,7 @@
         spinner.style.display = 'flex';
         img.style.display = 'none';
       }
-    });
+    }
 
     el.addEventListener('mousemove', (e) => {
       mouseX = e.clientX;
@@ -180,8 +193,51 @@
     });
   }
 
+  // Rows, check boxes and accordion headers are built with inline onclick on
+  // elements a keyboard cannot reach. Make each one a tab stop that Enter and
+  // Space activate, and tell screen readers what it is.
+  function makeOperable(el) {
+    if (el.dataset.kbd || /^(A|BUTTON|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName)) return;
+    el.dataset.kbd = '1';
+    el.setAttribute('tabindex', '0');
+    const isCheck = el.classList.contains('check-box');
+    el.setAttribute('role', isCheck ? 'checkbox' : 'button');
+    const state = isCheck ? 'aria-checked' : 'aria-expanded';
+    const sync = () => {
+      if (isCheck) el.setAttribute(state, el.classList.contains('checked') ? 'true' : 'false');
+    };
+    if (isCheck) sync(); else el.setAttribute(state, 'false');
+    el.addEventListener('click', () => {
+      if (isCheck) setTimeout(sync, 0);
+      else el.setAttribute(state, el.getAttribute(state) === 'true' ? 'false' : 'true');
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.target !== el || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      el.click();
+    });
+  }
+
+  // 32 playbooks call toggleCheck() from their checklist boxes without
+  // defining it, and 28 of those have no style for the box either, so the
+  // boxes were invisible and did nothing. Supply both; a page's own
+  // function and styles still win.
+  if (typeof window.toggleCheck !== 'function') {
+    window.toggleCheck = (el) => el.classList.toggle('checked');
+  }
+
   function init() {
     tooltip = createTooltip();
+
+    document.querySelectorAll('[onclick]').forEach(makeOperable);
+
+    // Close the card image with Escape, or with a tap anywhere else (a phone
+    // never sends mouseleave).
+    const dismiss = () => { currentRequest = null; hideTooltip(); };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dismiss(); });
+    document.addEventListener('touchstart', (e) => {
+      if (!(e.target.closest && e.target.closest('.c'))) dismiss();
+    }, { passive: true });
 
     // Attach to all .c elements (card references)
     document.querySelectorAll('.c').forEach(attachTooltip);
@@ -195,6 +251,8 @@
               attachTooltip(node);
             }
             node.querySelectorAll && node.querySelectorAll('.c').forEach(attachTooltip);
+            if (node.hasAttribute && node.hasAttribute('onclick')) makeOperable(node);
+            node.querySelectorAll && node.querySelectorAll('[onclick]').forEach(makeOperable);
           }
         });
       });
@@ -218,6 +276,22 @@
     }
     .c:hover {
       border-bottom-color: currentColor;
+    }
+    :where(.check-box) {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid currentColor;
+      vertical-align: middle;
+      margin-right: 8px;
+      cursor: pointer;
+    }
+    :where(.check-box.checked) {
+      background: currentColor;
+    }
+    .c:focus-visible, [data-kbd]:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
     }
   `;
   document.head.appendChild(style);
