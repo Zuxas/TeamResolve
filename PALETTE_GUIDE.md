@@ -1,6 +1,6 @@
 # TEAM RESOLVE — MTG PALETTE ASSIGNMENT GUIDE
 # Maps each color combination + archetype to a specific UI UX Pro Max row
-# Source: E:\vscode ai project\claude-skills\ui-ux-pro-max-skill\cli\assets\data\colors.csv
+# Source: the ui-ux-pro-max skill, cli/assets/data/colors.csv
 # Format: Row | Name | Accent | Background | Rationale
 #
 # USAGE: Find your color combo, find your archetype, use that row.

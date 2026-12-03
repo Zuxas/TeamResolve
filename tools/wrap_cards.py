@@ -8,7 +8,7 @@ not ones inside HTML tags, and not ones inside <script> or <style> blocks.
 import re
 import os
 
-BASE = r"E:\vscode ai project\My-Website"
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the site root
 
 # Every card name that appears across any of the 5 playbooks
 CARDS = [
